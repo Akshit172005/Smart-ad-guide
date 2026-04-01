@@ -1,0 +1,71 @@
+
+import React, { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Campaign, useCampaigns } from '@/context/CampaignContext';
+import Navbar from '@/components/layout/Navbar';
+import { useToast } from '@/hooks/use-toast';
+import { CampaignsTable } from '@/components/campaigns/CampaignsTable';
+import { ImportCampaignsModal } from '@/components/campaigns/ImportCampaignsModal';
+
+const Campaigns: React.FC = () => {
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const { campaigns } = useCampaigns();
+  const { toast } = useToast();
+  
+  const openImportModal = () => {
+    setIsImportModalOpen(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <div className="container mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <h1 className="text-3xl font-bold mb-2">Campaign Management</h1>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            View and manage all your advertising campaigns in one place.
+          </p>
+        </div>
+
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-xl font-bold">All Campaigns ({campaigns.length})</h2>
+          <div className="space-x-2">
+            <Button 
+              variant="outline" 
+              onClick={() => toast({
+                title: "Export feature coming soon",
+                description: "The export feature will be available in a future update."
+              })}
+            >
+              Export
+            </Button>
+            <Button onClick={openImportModal}>
+              Import
+            </Button>
+            <Button 
+              className="bg-brand-purple hover:bg-brand-purple/90"
+              onClick={() => window.location.href = '/campaign/create'}
+            >
+              Create Campaign
+            </Button>
+          </div>
+        </div>
+
+        <Card className="mb-8">
+          <CardContent className="p-0 overflow-x-auto">
+            <CampaignsTable campaigns={campaigns} />
+          </CardContent>
+        </Card>
+      </div>
+      
+      <ImportCampaignsModal 
+        isOpen={isImportModalOpen} 
+        onClose={() => setIsImportModalOpen(false)} 
+      />
+    </div>
+  );
+};
+
+export default Campaigns;

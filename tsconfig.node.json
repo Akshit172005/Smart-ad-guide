@@ -1,0 +1,181 @@
+
+import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { Mail, Phone, User } from "lucide-react";
+
+const Settings = () => {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [isEditing, setIsEditing] = useState(false);
+  const [profile, setProfile] = useState({
+    fullName: "John Doe",
+    email: "john@example.com",
+    company: "Acme Inc",
+    role: "Marketing Manager",
+    phone: "+91 1234567890"
+  });
+
+  const handleThemeChange = (checked: boolean) => {
+    const newTheme = checked ? "dark" : "light";
+    setTheme(newTheme);
+    document.documentElement.classList.toggle("dark", checked);
+  };
+
+  const toggleEdit = () => {
+    setIsEditing(!isEditing);
+  };
+
+  return (
+    <div className="container max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-3xl font-semibold">Settings</h1>
+        <Button onClick={toggleEdit} variant="outline">
+          {isEditing ? "View Profile" : "Edit Profile"}
+        </Button>
+      </div>
+
+      <Tabs defaultValue="profile" className="w-full">
+        <TabsList className="grid w-full grid-cols-3 mb-8">
+          <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="contact">Contact</TabsTrigger>
+          <TabsTrigger value="theme">Theme</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="profile">
+          <Card>
+            <CardContent className="space-y-6 pt-6">
+              {isEditing ? (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="fullName">Full Name</Label>
+                    <Input 
+                      id="fullName" 
+                      value={profile.fullName}
+                      onChange={(e) => setProfile({...profile, fullName: e.target.value})}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input 
+                      id="email" 
+                      type="email" 
+                      value={profile.email}
+                      onChange={(e) => setProfile({...profile, email: e.target.value})}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input 
+                      id="phone" 
+                      type="tel" 
+                      value={profile.phone}
+                      onChange={(e) => setProfile({...profile, phone: e.target.value})}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="company">Company Name</Label>
+                    <Input 
+                      id="company" 
+                      value={profile.company}
+                      onChange={(e) => setProfile({...profile, company: e.target.value})}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="role">Role</Label>
+                    <Input 
+                      id="role" 
+                      value={profile.role}
+                      onChange={(e) => setProfile({...profile, role: e.target.value})}
+                    />
+                  </div>
+                  
+                  <Button className="w-full sm:w-auto">Save Changes</Button>
+                </>
+              ) : (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+                      <User className="h-8 w-8 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-semibold">{profile.fullName}</h3>
+                      <p className="text-muted-foreground">{profile.role}</p>
+                    </div>
+                  </div>
+                  <div className="grid gap-4 pt-4">
+                    <div>
+                      <Label>Email</Label>
+                      <p className="text-muted-foreground">{profile.email}</p>
+                    </div>
+                    <div>
+                      <Label>Phone</Label>
+                      <p className="text-muted-foreground">{profile.phone}</p>
+                    </div>
+                    <div>
+                      <Label>Company</Label>
+                      <p className="text-muted-foreground">{profile.company}</p>
+                    </div>
+                    <div>
+                      <Label>Role</Label>
+                      <p className="text-muted-foreground">{profile.role}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="contact">
+          <Card>
+            <CardContent className="pt-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <Phone className="h-5 w-5 text-muted-foreground" />
+                  <a href="tel:+919165370581" className="text-base hover:underline">
+                    +91 9165370581
+                  </a>
+                </div>
+                
+                <div className="flex items-center gap-3">
+                  <Mail className="h-5 w-5 text-muted-foreground" />
+                  <a 
+                    href="mailto:akshitgupta0505@gmail.com" 
+                    className="text-primary hover:underline"
+                  >
+                    akshitgupta0505@gmail.com
+                  </a>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="theme">
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="theme-toggle">Dark Mode</Label>
+                <Switch
+                  id="theme-toggle"
+                  checked={theme === "dark"}
+                  onCheckedChange={handleThemeChange}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+};
+
+export default Settings;

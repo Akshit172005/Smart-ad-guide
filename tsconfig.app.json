@@ -1,0 +1,403 @@
+
+import React, { useState } from 'react';
+import Navbar from '@/components/layout/Navbar';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
+import { BarChart } from '@/components/ui/chart';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CampaignType } from '@/utils/campaignDatasets';
+
+const PostCampaignAnalysis: React.FC = () => {
+  const navigate = useNavigate();
+  const [selectedCampaignType, setSelectedCampaignType] = useState<string>(CampaignType.SOCIAL_MEDIA);
+
+  // Updated comparison data to match the ChartData interface which requires a 'value' property
+  const comparisonData = [
+    { name: 'CTR', value: 3.5, category: 'Your Campaign' },
+    { name: 'CTR', value: 2.7, category: 'Industry Average' },
+    { name: 'Conversion', value: 7.2, category: 'Your Campaign' },
+    { name: 'Conversion', value: 5.3, category: 'Industry Average' },
+    { name: 'ROAS', value: 4.8, category: 'Your Campaign' },
+    { name: 'ROAS', value: 3.2, category: 'Industry Average' },
+  ];
+
+  // Campaign performance stats based on campaign type
+  const getCampaignStats = () => {
+    switch(selectedCampaignType) {
+      case CampaignType.TV:
+        return {
+          spend: '₹48,500',
+          conversions: '320',
+          costPerConversion: '₹151',
+          roi: '₹89,600',
+          profit: '₹41,100'
+        };
+      case CampaignType.SOCIAL_MEDIA:
+        return {
+          spend: '₹12,000',
+          conversions: '250',
+          costPerConversion: '₹48',
+          roi: '₹57,600',
+          profit: '₹45,600'
+        };
+      case CampaignType.BILLBOARD:
+        return {
+          spend: '₹75,000',
+          conversions: '425',
+          costPerConversion: '₹176',
+          roi: '₹120,000',
+          profit: '₹45,000'
+        };
+      case CampaignType.PHONE_SMS:
+        return {
+          spend: '₹9,500',
+          conversions: '185',
+          costPerConversion: '₹51',
+          roi: '₹37,000',
+          profit: '₹27,500'
+        };
+      case CampaignType.EMAIL:
+        return {
+          spend: '₹7,200',
+          conversions: '210',
+          costPerConversion: '₹34',
+          roi: '₹42,000',
+          profit: '₹34,800'
+        };
+      case CampaignType.INFLUENCER:
+        return {
+          spend: '₹20,000',
+          conversions: '290',
+          costPerConversion: '₹69',
+          roi: '₹62,500',
+          profit: '₹42,500'
+        };
+      default:
+        return {
+          spend: '₹12,000',
+          conversions: '250',
+          costPerConversion: '₹48',
+          roi: '₹57,600',
+          profit: '₹45,600'
+        };
+    }
+  };
+
+  // Get campaign-specific analysis
+  const getCampaignAnalysis = () => {
+    switch(selectedCampaignType) {
+      case CampaignType.TV:
+        return {
+          platformPerformance: {
+            best: 'Prime Time (8-10 PM): Best performance with 6.1% CTR and 9.2% conversion rate.',
+            medium: 'Weekend Daytime: Strong engagement but lower conversion at 7.3%.',
+            lowest: 'Weekday Afternoon: Highest ROAS at 4.9 but lower overall volume.'
+          },
+          audienceInsights: {
+            age: '35-44 years (48% of conversions)',
+            locations: 'Mumbai, Delhi, Bangalore',
+            gender: '55% male, 45% female'
+          }
+        };
+      case CampaignType.SOCIAL_MEDIA:
+        return {
+          platformPerformance: {
+            best: 'Facebook: Best performance with 5.2% CTR and 8.1% conversion rate.',
+            medium: 'Instagram: Strong engagement but lower conversion at 6.5%.',
+            lowest: 'LinkedIn: Highest ROAS at 5.3 but lower overall volume.'
+          },
+          audienceInsights: {
+            age: '25-34 years (42% of conversions)',
+            locations: 'Mumbai, Bangalore, Delhi',
+            gender: '62% male, 38% female'
+          }
+        };
+      case CampaignType.BILLBOARD:
+        return {
+          platformPerformance: {
+            best: 'Shopping Mall Locations: Best performance with 4.8% CTR and 7.5% conversion rate.',
+            medium: 'Highway Billboards: Strong visibility but lower conversion at 5.2%.',
+            lowest: 'Transit Stations: Highest ROAS at 4.7 but requires longer exposure.'
+          },
+          audienceInsights: {
+            age: '30-45 years (56% of conversions)',
+            locations: 'Delhi, Mumbai, Pune',
+            gender: '51% male, 49% female'
+          }
+        };
+      case CampaignType.PHONE_SMS:
+        return {
+          platformPerformance: {
+            best: 'SMS Campaigns: Best performance with 8.3% CTR and 6.7% conversion rate.',
+            medium: 'Automated Voice: Strong engagement but higher cost per conversion.',
+            lowest: 'Direct Calls: Highest ROAS at 6.1 but requires more resources.'
+          },
+          audienceInsights: {
+            age: '35-50 years (47% of conversions)',
+            locations: 'Tier 2 cities, Rural regions',
+            gender: '58% female, 42% male'
+          }
+        };
+      case CampaignType.EMAIL:
+        return {
+          platformPerformance: {
+            best: 'Newsletter Format: Best performance with 42% open rate and 7.3% conversion rate.',
+            medium: 'Promotional Emails: Strong engagement with 36% open rate.',
+            lowest: 'Automated Sequences: Highest ROAS at 5.8 with 34% open rate.'
+          },
+          audienceInsights: {
+            age: '28-42 years (51% of conversions)',
+            locations: 'Metro cities, Tier 1 cities',
+            gender: '54% female, 46% male'
+          }
+        };
+      case CampaignType.INFLUENCER:
+        return {
+          platformPerformance: {
+            best: 'Instagram Influencers: Best performance with 6.7% CTR and 8.5% conversion rate.',
+            medium: 'YouTube Creators: Strong engagement but higher cost per acquisition.',
+            lowest: 'TikTok Influencers: Highest engagement rate but lower conversion at 4.1%.'
+          },
+          audienceInsights: {
+            age: '18-29 years (64% of conversions)',
+            locations: 'Mumbai, Delhi, Hyderabad',
+            gender: '59% female, 41% male'
+          }
+        };
+      default:
+        return {
+          platformPerformance: {
+            best: 'Facebook: Best performance with 5.2% CTR and 8.1% conversion rate.',
+            medium: 'Instagram: Strong engagement but lower conversion at 6.5%.',
+            lowest: 'LinkedIn: Highest ROAS at 5.3 but lower overall volume.'
+          },
+          audienceInsights: {
+            age: '25-34 years (42% of conversions)',
+            locations: 'Mumbai, Bangalore, Delhi',
+            gender: '62% male, 38% female'
+          }
+        };
+    }
+  };
+
+  // Get campaign-specific recommendations
+  const getCampaignRecommendations = () => {
+    switch(selectedCampaignType) {
+      case CampaignType.TV:
+        return {
+          budget: 'AI recommends increasing weekend prime time slots by 30% and reducing weekday daytime ads by 20%.',
+          targeting: 'Refine targeting to focus more on the 35-44 age group in tier 1 cities with family-oriented programming.',
+          creative: 'A/B test emotional storytelling versus direct product demonstrations. Use regional languages in specific markets.'
+        };
+      case CampaignType.SOCIAL_MEDIA:
+        return {
+          budget: 'AI recommends increasing Instagram budget by 25% and reallocating 10% from LinkedIn to Facebook for optimal returns.',
+          targeting: 'Refine targeting to focus more on the 25-34 age group in tier 1 cities with interests in technology and innovation.',
+          creative: 'A/B test video content on Instagram and use more direct call-to-action messaging on Facebook for improved conversion rates.'
+        };
+      case CampaignType.BILLBOARD:
+        return {
+          budget: 'AI recommends increasing digital billboard spending by 35% and reducing static billboard allocation in low-traffic areas.',
+          targeting: 'Focus on high-traffic shopping areas and major commuter routes rather than residential areas for better visibility.',
+          creative: 'Use simpler designs with maximum 7 words and strong visual elements. Implement QR codes for measurable engagement.'
+        };
+      case CampaignType.PHONE_SMS:
+        return {
+          budget: 'AI recommends increasing SMS budget by 40% while reducing voice call campaigns due to 3x better ROI on text messaging.',
+          targeting: 'Segment audiences based on previous purchase behavior and send targeted offers to maximize relevance.',
+          creative: 'Keep SMS messages under 160 characters with clear call-to-action and personalization for 27% higher engagement.'
+        };
+      case CampaignType.EMAIL:
+        return {
+          budget: 'AI recommends increasing email frequency for engaged subscribers and implementing automated sequences for cart abandonment.',
+          targeting: 'Segment email lists based on engagement levels and past purchases for hyper-personalized content delivery.',
+          creative: 'A/B test subject lines and use more visual content with clear CTAs above the fold. Mobile optimization is critical.'
+        };
+      case CampaignType.INFLUENCER:
+        return {
+          budget: 'AI recommends shifting budget from mega-influencers to multiple micro-influencers (50K-100K followers) for better engagement.',
+          targeting: 'Choose influencers whose audience demographics closely match your target customer profile, regardless of total follower count.',
+          creative: 'Allow influencers creative freedom within brand guidelines. Authentic content performs 3x better than scripted promotions.'
+        };
+      default:
+        return {
+          budget: 'AI recommends increasing Instagram budget by 25% and reallocating 10% from LinkedIn to Facebook for optimal returns.',
+          targeting: 'Refine targeting to focus more on the 25-34 age group in tier 1 cities with interests in technology and innovation.',
+          creative: 'A/B test video content on Instagram and use more direct call-to-action messaging on Facebook for improved conversion rates.'
+        };
+    }
+  };
+
+  const stats = getCampaignStats();
+  const analysis = getCampaignAnalysis();
+  const recommendations = getCampaignRecommendations();
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <div className="container mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <h1 className="text-3xl font-bold mb-2">Post-Campaign Insights</h1>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            See how your campaign performed and get AI-powered recommendations for future campaigns.
+          </p>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-bold">Campaign Type</h2>
+            <Select 
+              value={selectedCampaignType} 
+              onValueChange={setSelectedCampaignType}
+            >
+              <SelectTrigger className="w-[250px]">
+                <SelectValue placeholder="Select campaign type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={CampaignType.TV}>{CampaignType.TV}</SelectItem>
+                <SelectItem value={CampaignType.BILLBOARD}>{CampaignType.BILLBOARD}</SelectItem>
+                <SelectItem value={CampaignType.SOCIAL_MEDIA}>{CampaignType.SOCIAL_MEDIA}</SelectItem>
+                <SelectItem value={CampaignType.PHONE_SMS}>{CampaignType.PHONE_SMS}</SelectItem>
+                <SelectItem value={CampaignType.INFLUENCER}>{CampaignType.INFLUENCER}</SelectItem>
+                <SelectItem value={CampaignType.EMAIL}>{CampaignType.EMAIL}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-10">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Total Spend</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold mb-1">{stats.spend}</div>
+              <div className="text-xs text-gray-500">Campaign duration: 14 days</div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Total Conversions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold mb-1">{stats.conversions}</div>
+              <div className="text-xs text-gray-500">Avg. cost per conversion: {stats.costPerConversion}</div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">ROI</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold mb-1">{stats.roi}</div>
+              <div className="text-xs text-gray-500">Net profit: {stats.profit}</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="mb-10">
+          <CardHeader>
+            <CardTitle>Campaign Performance vs. Industry Average</CardTitle>
+            <CardDescription>
+              Your campaign outperformed industry benchmarks across key metrics
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-80">
+              <BarChart 
+                data={comparisonData}
+                index="name"
+                categories={["value"]}
+                colors={["#8884d8", "#82ca9d"]}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid md:grid-cols-2 gap-8 mb-12">
+          <Card>
+            <CardHeader>
+              <CardTitle>Performance Analysis for {selectedCampaignType}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="p-4 bg-gray-50 rounded-lg border">
+                <h3 className="font-medium mb-2">Platform Performance</h3>
+                <p className="text-gray-700 mb-2">
+                  <span className="font-medium">Best Channel:</span> {analysis.platformPerformance.best}
+                </p>
+                <p className="text-gray-700 mb-2">
+                  <span className="font-medium">Second Best:</span> {analysis.platformPerformance.medium}
+                </p>
+                <p className="text-gray-700">
+                  <span className="font-medium">Third Channel:</span> {analysis.platformPerformance.lowest}
+                </p>
+              </div>
+
+              <div className="p-4 bg-gray-50 rounded-lg border">
+                <h3 className="font-medium mb-2">Audience Insights</h3>
+                <p className="text-gray-700 mb-2">
+                  <span className="font-medium">Best performing age group:</span> {analysis.audienceInsights.age}
+                </p>
+                <p className="text-gray-700 mb-2">
+                  <span className="font-medium">Top locations:</span> {analysis.audienceInsights.locations}
+                </p>
+                <p className="text-gray-700">
+                  <span className="font-medium">Gender split:</span> {analysis.audienceInsights.gender}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>AI Recommendations for Future {selectedCampaignType}s</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="p-4 bg-brand-purple/10 rounded-lg border border-brand-purple/20">
+                <h3 className="font-medium mb-2 text-brand-purple">Budget Allocation</h3>
+                <p className="text-gray-700">
+                  {recommendations.budget}
+                </p>
+              </div>
+              
+              <div className="p-4 bg-brand-purple/10 rounded-lg border border-brand-purple/20">
+                <h3 className="font-medium mb-2 text-brand-purple">Targeting Strategy</h3>
+                <p className="text-gray-700">
+                  {recommendations.targeting}
+                </p>
+              </div>
+              
+              <div className="p-4 bg-brand-purple/10 rounded-lg border border-brand-purple/20">
+                <h3 className="font-medium mb-2 text-brand-purple">Creative Approach</h3>
+                <p className="text-gray-700">
+                  {recommendations.creative}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="flex justify-center gap-4">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/dashboard')}
+            className="px-6"
+          >
+            Return to Dashboard
+          </Button>
+          <Button 
+            onClick={() => navigate('/campaign/create')} 
+            className="bg-brand-purple hover:bg-brand-purple/90 px-6"
+          >
+            Start New Campaign
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PostCampaignAnalysis;

@@ -1,0 +1,359 @@
+
+import React, { useState, useMemo } from 'react';
+import Navbar from '@/components/layout/Navbar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BarChart, LineChart, PieChart } from '@/components/ui/chart';
+import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
+import { useCampaigns } from '@/context/CampaignContext';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
+
+interface PlatformData {
+  name: string;
+  value: number;
+}
+
+interface ChartDataItem {
+  name: string;
+  value: number;
+}
+
+const Analytics: React.FC = () => {
+  const navigate = useNavigate();
+  const { campaigns, campaignStats } = useCampaigns();
+  const [selectedCampaignType, setSelectedCampaignType] = useState<string>('all');
+
+  const filteredCampaigns = useMemo(() => {
+    if (selectedCampaignType === 'all') {
+      return campaigns;
+    }
+    return campaigns.filter(campaign => campaign.platform === selectedCampaignType);
+  }, [campaigns, selectedCampaignType]);
+
+  // Get unique platforms
+  const platforms = useMemo(() => {
+    return ['all', ...new Set(campaigns.map(campaign => campaign.platform))];
+  }, [campaigns]);
+
+  // Prepare data for charts based on selected campaign type
+  const getClickData = (): ChartDataItem[] => {
+    // Only use the first 10 campaigns for better visualization
+    return filteredCampaigns.slice(0, 10).map(campaign => ({
+      name: campaign.name,
+      value: campaign.clicks
+    }));
+  };
+
+  const getConversionData = (): ChartDataItem[] => {
+    // Only use the first 10 campaigns for better visualization
+    return filteredCampaigns.slice(0, 10).map(campaign => ({
+      name: campaign.name,
+      value: campaign.ctr
+    }));
+  };
+
+  // Fixed function to match ChartDataItem interface
+  const getBudgetVsImpressionsData = () => {
+    // Group by platform and sum budgets and impressions
+    const platformData: { [key: string]: { budget: number, impressions: number } } = {};
+    
+    filteredCampaigns.forEach(campaign => {
+      if (!platformData[campaign.platform]) {
+        platformData[campaign.platform] = { budget: 0, impressions: 0 };
+      }
+      platformData[campaign.platform].budget += campaign.budget;
+      platformData[campaign.platform].impressions += campaign.impressions;
+    });
+    
+    // Return two separate arrays for budget and impressions charts
+    const budgetData = Object.entries(platformData).map(([platform, data]) => ({
+      name: platform,
+      value: data.budget / 1000 // Convert to thousands for better visualization
+    }));
+    
+    const impressionsData = Object.entries(platformData).map(([platform, data]) => ({
+      name: platform,
+      value: data.impressions / 1000 // Convert to thousands for better visualization
+    }));
+    
+    // Combine the data with categories for the chart
+    return Object.entries(platformData).map(([platform, data]) => ({
+      name: platform,
+      budget: data.budget / 1000,
+      impressions: data.impressions / 1000
+    }));
+  };
+
+  const getPlatformData = (): PlatformData[] => {
+    const platformClicks: {[key: string]: number} = {};
+    const platformImpressions: {[key: string]: number} = {};
+    
+    filteredCampaigns.forEach(campaign => {
+      if (!platformClicks[campaign.platform]) {
+        platformClicks[campaign.platform] = 0;
+        platformImpressions[campaign.platform] = 0;
+      }
+      platformClicks[campaign.platform] += campaign.clicks;
+      platformImpressions[campaign.platform] += campaign.impressions;
+    });
+    
+    return Object.keys(platformClicks).map(platform => {
+      const ctr = (platformClicks[platform] / platformImpressions[platform]) * 100;
+      return {
+        name: platform,
+        value: parseFloat(ctr.toFixed(2))
+      };
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <div className="container mx-auto px-4 py-12">
+        <div className="text-center mb-12">
+          <h1 className="text-3xl font-bold mb-2">Your Campaign Performance</h1>
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            Track the success of your campaigns in real-time with AI-powered insights.
+          </p>
+        </div>
+
+        <div className="mb-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-bold">Campaign Type</h2>
+            <Select 
+              value={selectedCampaignType} 
+              onValueChange={setSelectedCampaignType}
+            >
+              <SelectTrigger className="w-[250px]">
+                <SelectValue placeholder="Select campaign type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Campaigns</SelectItem>
+                {platforms.filter(p => p !== 'all').map(platform => (
+                  <SelectItem key={platform} value={platform}>{platform}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Click-Through Rate</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold mb-1">
+                {campaignStats.totalImpressions > 0 
+                  ? `${((campaignStats.totalClicks / campaignStats.totalImpressions) * 100).toFixed(1)}%`
+                  : '0.0%'
+                }
+              </div>
+              <p className="text-sm text-green-600">+0.8% above industry average</p>
+              <div className="text-xs text-gray-500 mt-1">
+                Based on {campaignStats.totalImpressions.toLocaleString()} impressions
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Conversion Rate</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold mb-1">{(campaignStats.conversionRate * 0.1).toFixed(1)}%</div>
+              <p className="text-sm text-green-600">+1.5% above target</p>
+              <div className="text-xs text-gray-500 mt-1">
+                Based on {campaignStats.totalClicks.toLocaleString()} clicks
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg">Return on Ad Spend</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold mb-1">₹4.80</div>
+              <p className="text-sm text-green-600">For every ₹1 spent</p>
+              <div className="text-xs text-gray-500 mt-1">
+                Total spend: ₹{filteredCampaigns.reduce((sum, campaign) => sum + campaign.budget, 0).toLocaleString()}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8 mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Click Performance by Campaign</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80">
+                {filteredCampaigns.length > 0 ? (
+                  <BarChart data={getClickData()} />
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <p className="text-gray-500">No campaign data available</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>CTR Performance by Campaign</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80">
+                {filteredCampaigns.length > 0 ? (
+                  <LineChart data={getConversionData()} />
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <p className="text-gray-500">No campaign data available</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8 mb-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>Budget vs Impressions by Platform</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80">
+                {filteredCampaigns.length > 0 ? (
+                  <BarChart 
+                    data={Object.entries(getBudgetVsImpressionsData().reduce((acc, item) => {
+                      // Convert to the format expected by the chart component
+                      if (!acc[`${item.name}-budget`]) {
+                        acc[`${item.name}-budget`] = { 
+                          name: `${item.name} Budget`, 
+                          value: item.budget 
+                        };
+                      }
+                      if (!acc[`${item.name}-impressions`]) {
+                        acc[`${item.name}-impressions`] = { 
+                          name: `${item.name} Impressions`, 
+                          value: item.impressions 
+                        };
+                      }
+                      return acc;
+                    }, {} as Record<string, ChartDataItem>)).map(([_, value]) => value)}
+                  />
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <p className="text-gray-500">No campaign data available</p>
+                  </div>
+                )}
+              </div>
+              <p className="text-xs text-gray-500 mt-2 text-center">Values shown in thousands</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Platform CTR Performance</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-80">
+                {filteredCampaigns.length > 0 ? (
+                  <PieChart data={getPlatformData()} />
+                ) : (
+                  <div className="flex h-full items-center justify-center">
+                    <p className="text-gray-500">No campaign data available</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 mb-12">
+          <Card className="md:col-span-3">
+            <CardHeader>
+              <CardTitle>AI-Generated Insights for {selectedCampaignType === 'all' ? 'All Campaigns' : selectedCampaignType}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="p-4 bg-brand-purple/10 rounded-lg border border-brand-purple/20">
+                <h3 className="font-medium mb-2 text-brand-purple">Performance Analysis</h3>
+                <p className="text-gray-700">
+                  {selectedCampaignType === 'all' && 
+                    "Your campaigns are performing well overall with an average CTR of 2.75%, above the industry average of 2.1%. Social media campaigns show the strongest engagement on weekends."}
+                  {selectedCampaignType === 'Instagram' && 
+                    "Your Instagram campaigns are performing well with a CTR of 2.8%, above the industry average of 2.1%. Posts with lifestyle imagery show 40% more engagement than product-focused content."}
+                  {selectedCampaignType === 'Facebook' && 
+                    "Your Facebook campaigns have a strong CTR of 3.0%, above the platform average of 2.4%. Videos receive 35% more engagement than static images."}
+                  {selectedCampaignType === 'YouTube' && 
+                    "Your YouTube campaigns have a CTR of 2.5%, which is performing slightly above the platform average of 2.2%. Videos between 2-4 minutes have the best completion rates."}
+                  {selectedCampaignType === 'Google Ads' && 
+                    "Your Google Ads campaigns have a CTR of 2.7%, which is strong compared to the industry average of 2.3%. Keywords related to 'promotion' and 'discount' perform particularly well."}
+                </p>
+              </div>
+              
+              <div className="p-4 bg-brand-blue/10 rounded-lg border border-brand-blue/20">
+                <h3 className="font-medium mb-2 text-brand-blue">AI Recommendations</h3>
+                <p className="text-gray-700">
+                  {selectedCampaignType === 'all' && 
+                    "To improve overall campaign effectiveness, try allocating 15% more budget to top-performing platforms. Test different creative approaches across platforms and implement A/B testing to refine messaging."}
+                  {selectedCampaignType === 'Instagram' && 
+                    "To improve engagement, try increasing your Instagram Story content by 30% and refine your targeting for users aged 25-34. Video content outperforms static images by 47%."}
+                  {selectedCampaignType === 'Facebook' && 
+                    "For Facebook, implement carousel ads for product showcases, as they average 10x more conversions than single-image ads. Target lookalike audiences based on your highest-converting customers."}
+                  {selectedCampaignType === 'YouTube' && 
+                    "For YouTube, focus on creating 'how-to' content related to your products, as educational content drives 70% higher engagement than purely promotional videos. Add clear CTAs at the 70% mark in videos."}
+                  {selectedCampaignType === 'Google Ads' && 
+                    "For Google Ads, expand your negative keyword list to eliminate low-quality traffic. Implement dynamic keyword insertion in ad copy and test at least 3 headline variations per campaign."}
+                </p>
+              </div>
+              
+              <div className="p-4 bg-amber-50 rounded-lg border border-amber-200">
+                <h3 className="font-medium mb-2 text-amber-700">Budget Optimization</h3>
+                <p className="text-gray-700">
+                  {selectedCampaignType === 'all' && 
+                    "Your overall ROAS is excellent at 4.8. AI suggests reallocating 20% of your budget from lowest-performing campaigns to highest-performing ones for even better returns. Run smaller test campaigns before scaling."}
+                  {selectedCampaignType === 'Instagram' && 
+                    "For Instagram, optimize budget by increasing weekend spending by 25% while reducing weekday morning spending. Sponsored posts with micro-influencers show 2.3x better ROI than standard ads."}
+                  {selectedCampaignType === 'Facebook' && 
+                    "For Facebook, focus budget on lookalike audiences and retargeting campaigns which show 3.2x better conversion rates than cold traffic. Implement automated budget rules based on ROAS thresholds."}
+                  {selectedCampaignType === 'YouTube' && 
+                    "For YouTube, allocate 60% of budget to skippable in-stream ads which have shown better performance than non-skippable formats. Target channels with high viewer engagement in your niche."}
+                  {selectedCampaignType === 'Google Ads' && 
+                    "For Google Ads, implement smart bidding strategies with target ROAS of 300%. Allocate 30% of budget to remarketing campaigns which show 4x higher conversion rates than standard search campaigns."}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="flex justify-center gap-4">
+          <Button 
+            variant="outline" 
+            onClick={() => navigate('/campaign/create')} 
+            className="px-6"
+          >
+            Create New Campaign
+          </Button>
+          <Button 
+            onClick={() => navigate('/campaigns')} 
+            className="bg-brand-purple hover:bg-brand-purple/90 px-6"
+          >
+            Manage Campaigns
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Analytics;
